@@ -68,7 +68,7 @@ function ChartTooltipContent({
   payload,
   label,
   hideLabel = false,
-}: RechartsPrimitive.TooltipProps<number, string> & {
+}: RechartsPrimitive.TooltipContentProps<number, string> & {
   hideLabel?: boolean
 }) {
   const { config } = useChart()
