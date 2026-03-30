@@ -55,6 +55,7 @@ export default function BarangAdminPage() {
   const [lelangMap, setLelangMap] = useState({});
   const [editingId, setEditingId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [selectedImageName, setSelectedImageName] = useState('');
   const [form, setForm] = useState({
     nama_barang: '',
     tanggal: new Date().toISOString().slice(0, 10),
@@ -129,6 +130,7 @@ export default function BarangAdminPage() {
 
   const resetForm = () => {
     setEditingId(null);
+    setSelectedImageName('');
     setForm({
       nama_barang: '',
       tanggal: new Date().toISOString().slice(0, 10),
@@ -146,9 +148,12 @@ export default function BarangAdminPage() {
     const file = event.target.files?.[0];
 
     if (!file) {
+      setSelectedImageName('');
       setForm((current) => ({ ...current, foto_barang: '' }));
       return;
     }
+
+    setSelectedImageName(file.name);
 
     const reader = new FileReader();
     reader.onload = () => {
@@ -196,6 +201,7 @@ export default function BarangAdminPage() {
     if (lelangMap[item.id_barang]) return;
 
     setEditingId(item.id_barang);
+    setSelectedImageName(item.foto_barang ? 'Foto saat ini digunakan' : '');
     setForm({
       nama_barang: item.nama_barang || '',
       tanggal: item.tanggal || new Date().toISOString().slice(0, 10),
@@ -227,7 +233,7 @@ export default function BarangAdminPage() {
     <>
       <Card className="mb-4 border-[#d7b78c] bg-[#f9eab8] py-0 shadow-none">
         <CardContent className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-sm font-semibold text-[#7b1209]">Pendataan Barang</div>
+          <div className="text-lg font-bold tracking-tight text-[#7b1209] sm:text-xl">Pendataan Barang</div>
           <Badge className="rounded-md bg-[#6f0d06] px-3 py-1 text-white">Admin Barang</Badge>
         </CardContent>
       </Card>
@@ -300,13 +306,22 @@ export default function BarangAdminPage() {
             </div>
             <div className="space-y-2 md:col-span-2">
               <Label htmlFor="foto_barang">Foto Barang</Label>
-              <Input
+              <input
                 id="foto_barang"
                 type="file"
                 accept="image/*"
                 onChange={handleImageChange}
-                className="border-[#d8bba6]"
+                className="sr-only"
               />
+              <Label
+                htmlFor="foto_barang"
+                className="flex h-10 cursor-pointer items-center justify-center rounded-lg border border-[#d8bba6] bg-white px-4 text-sm font-medium text-[#7b1209] hover:bg-[#fff4e8]"
+              >
+                Pilih File
+              </Label>
+              <p className="text-xs text-[#9b6a54]">
+                {selectedImageName ? `File dipilih: ${selectedImageName}` : 'Belum ada file dipilih'}
+              </p>
               <p className="text-xs text-[#9b6a54]">
                 Upload gambar barang agar admin dan peserta bisa melihat bentuk barangnya.
               </p>
@@ -314,7 +329,7 @@ export default function BarangAdminPage() {
             <div className="md:col-span-2">
               <div className="overflow-hidden rounded-2xl border border-[#e7d3c3] bg-[#fffaf3]">
                 <div className="border-b border-[#ead9ca] bg-[#fff4e8] px-4 py-3">
-                  <p className="text-sm font-semibold text-[#7b1209]">Preview Foto Barang</p>
+                  <p className="text-sm font-semibold text-[#7b1209]">Pratinjau Foto Barang</p>
                   <p className="text-xs text-[#9b6a54]">Tampilan ini akan muncul saat data barang disimpan.</p>
                 </div>
 
@@ -323,12 +338,12 @@ export default function BarangAdminPage() {
                     {form.foto_barang ? (
                       <img
                         src={getFotoBarangSrc(form.foto_barang)}
-                        alt={form.nama_barang || 'Preview foto barang'}
+                        alt={form.nama_barang || 'Pratinjau foto barang'}
                         className="h-[220px] w-full object-cover"
                       />
                     ) : (
                       <div className="grid h-[220px] place-items-center bg-[#f8e7b6] px-4 text-center text-sm text-[#9b6a54]">
-                        Upload foto agar preview barang tampil di sini
+                        Upload foto agar pratinjau barang tampil di sini
                       </div>
                     )}
                   </div>

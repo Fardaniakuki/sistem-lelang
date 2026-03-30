@@ -73,7 +73,7 @@ export default function RegisterPage() {
 
     try {
       if (!form.nama_lengkap || !form.username || !form.password) {
-        throw new Error("Nama lengkap, username, dan password wajib diisi.");
+        throw new Error("Nama lengkap, nama pengguna, dan kata sandi wajib diisi.");
       }
 
       const { error: insertError } = await supabase.from("tb_masyarakat").insert({
@@ -85,7 +85,7 @@ export default function RegisterPage() {
 
       if (insertError) {
         if (insertError.code === "23505") {
-          throw new Error("Username sudah digunakan.");
+          throw new Error("Nama pengguna sudah digunakan.");
         }
 
         throw insertError;
@@ -173,12 +173,13 @@ export default function RegisterPage() {
 
                 <div className="space-y-2">
                   <Label htmlFor="username" className="text-white">
-                    Username
+                    Nama Pengguna
                   </Label>
                   <Input
                     id="username"
                     value={form.username}
                     onChange={(e) => handleChange("username", e.target.value)}
+                    placeholder="Masukkan nama pengguna"
                     className="h-11 rounded-xl border-white/12 bg-[#7b0d06]/80 text-white placeholder:text-white/45 focus-visible:border-[#ffd6b8] focus-visible:ring-[#ffd6b8]/20"
                     required
                   />
@@ -186,7 +187,7 @@ export default function RegisterPage() {
 
                 <div className="space-y-2">
                   <Label htmlFor="password" className="text-white">
-                    Password
+                    Kata Sandi
                   </Label>
                   <div className="relative">
                     <Input
@@ -194,6 +195,7 @@ export default function RegisterPage() {
                       type={showPassword ? "text" : "password"}
                       value={form.password}
                       onChange={(e) => handleChange("password", e.target.value)}
+                      placeholder="Masukkan kata sandi"
                       className="h-11 rounded-xl border-white/12 bg-[#7b0d06]/80 pr-12 text-white placeholder:text-white/45 focus-visible:border-[#ffd6b8] focus-visible:ring-[#ffd6b8]/20"
                       required
                     />
@@ -201,9 +203,9 @@ export default function RegisterPage() {
                       type="button"
                       onClick={() => setShowPassword((value) => !value)}
                       className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-white/65 transition hover:text-white"
-                      aria-label={showPassword ? "Sembunyikan password" : "Lihat password"}
+                      aria-label={showPassword ? "Sembunyikan kata sandi" : "Lihat kata sandi"}
                     >
-                      {showPassword ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
+                      {showPassword ? <EyeIcon className="size-4" /> : <EyeOffIcon className="size-4" />}
                     </button>
                   </div>
                 </div>

@@ -66,7 +66,7 @@ export default function LoginPage() {
 
     try {
       if (!username || !password)
-        throw new Error("Username dan password wajib diisi.");
+        throw new Error("Nama pengguna dan kata sandi wajib diisi.");
 
       const { data: masyarakat } = await supabase
         .from("tb_masyarakat")
@@ -104,7 +104,7 @@ export default function LoginPage() {
         return router.push("/petugas");
       }
 
-      throw new Error("Username atau password salah.");
+      throw new Error("Nama pengguna atau kata sandi salah.");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -118,27 +118,16 @@ export default function LoginPage() {
       <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:72px_72px] opacity-50" />
       <div className="absolute inset-x-0 top-0 h-full bg-gradient-to-b from-[#4b0905]/20 via-transparent to-[#2d0503]/35" />
 
-      <section className="relative mx-auto grid h-full max-w-7xl items-center gap-6 overflow-hidden px-4 py-4 sm:px-6 sm:py-6 lg:grid-cols-[1.08fr_0.92fr] lg:items-stretch lg:px-8">
-        <div className="hidden rounded-[2rem] border border-white/15 bg-[#3E0703]/70 p-8 text-white shadow-2xl backdrop-blur lg:block">
-          <div className="mb-8 flex items-center justify-between gap-4">
-            <div className="rounded-2xl border border-white/12 bg-white/8 px-4 py-3">
-              <Image
-                src="/images/nawar.png"
-                alt="Logo NawarYuk"
-                width={210}
-                height={64}
-                className="w-full"
-                sizes="(min-width: 1280px) 210px, 180px"
-                style={{ width: "100%", maxWidth: "210px", height: "auto" }}
-                priority
-              />
-            </div>
+      <section className="relative mx-auto flex h-full max-w-7xl items-center px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
+        <div className="grid w-full overflow-hidden rounded-[2rem] border border-white/15 bg-[#4a0805]/80 shadow-2xl backdrop-blur lg:grid-cols-[0.9fr_1.1fr] lg:items-stretch">
+        <div className="hidden bg-[#4a0805]/80 p-7 text-white lg:flex lg:flex-col lg:justify-center xl:p-8">
+          <div className="mb-8 flex items-center justify-start">
             <Badge className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] uppercase tracking-[0.25em] text-white shadow-none">
-              Platform Lelang
+              Sistem Lelang
             </Badge>
           </div>
 
-          <div className="max-w-xl space-y-6">
+          <div className="mx-auto flex w-full max-w-lg flex-col justify-center space-y-6">
             <div className="space-y-3">
               <h1 className="text-4xl font-semibold tracking-tight text-balance text-white xl:text-5xl">
                 Tempat penawaran dimulai, dipantau, dan dimenangkan.
@@ -156,7 +145,7 @@ export default function LoginPage() {
                   <p className="text-xs uppercase tracking-[0.2em] text-white/55">
                     Penawaran
                   </p>
-                  <p className="text-2xl font-semibold tracking-tight">Live</p>
+                  <p className="text-2xl font-semibold tracking-tight">Aktif</p>
                   <p className="text-sm text-white/70">
                     Ikuti ritme lelang aktif yang bergerak cepat.
                   </p>
@@ -181,7 +170,7 @@ export default function LoginPage() {
                     Akses
                   </p>
                   <p className="text-2xl font-semibold tracking-tight">
-                    Multi Role
+                    Banyak Peran
                   </p>
                   <p className="text-sm text-white/70">
                     Cocok untuk masyarakat, petugas, dan administrator.
@@ -193,8 +182,19 @@ export default function LoginPage() {
         </div>
 
         <div className="flex items-stretch justify-center lg:h-full">
-          <Card className="flex h-full min-h-[520px] w-full max-w-lg flex-col justify-center border-white/14 bg-[#5a0905]/88 py-0 text-white shadow-2xl backdrop-blur lg:min-h-full">
-            <CardHeader className="space-y-6 px-6 pt-8 sm:px-8 sm:pt-10">
+          <Card className="flex h-full min-h-[520px] w-full rounded-none border-0 bg-[#4a0805]/80 py-0 text-white shadow-none backdrop-blur lg:min-h-full">
+            <CardHeader className="space-y-6 px-6 pt-10 sm:px-10 sm:pt-12">
+              <div className="flex justify-center">
+                <Image
+                  src="/images/nawar.png"
+                  alt="Logo NawarYuk"
+                  width={180}
+                  height={56}
+                  className="w-full"
+                  sizes="180px"
+                  style={{ width: "100%", maxWidth: "180px", height: "auto" }}
+                />
+              </div>
               <CardTitle className="text-center text-2xl font-semibold tracking-tight sm:text-3xl">
                 Masuk ke Sistem
               </CardTitle>
@@ -205,7 +205,7 @@ export default function LoginPage() {
               </p>
             </CardHeader>
 
-            <CardContent className="space-y-6 px-6 pb-8 sm:px-8 sm:pb-10">
+            <CardContent className="space-y-6 px-6 pb-10 sm:px-10 sm:pb-12">
               {error ? (
                 <Alert
                   variant="destructive"
@@ -261,9 +261,9 @@ export default function LoginPage() {
                       }
                     >
                       {showPassword ? (
-                        <EyeOffIcon className="size-4" />
-                      ) : (
                         <EyeIcon className="size-4" />
+                      ) : (
+                        <EyeOffIcon className="size-4" />
                       )}
                     </button>
                   </div>
@@ -290,6 +290,7 @@ export default function LoginPage() {
               </form>
             </CardContent>
           </Card>
+        </div>
         </div>
       </section>
     </main>

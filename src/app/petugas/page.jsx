@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { getSession } from '@/lib/auth-session';
 import { closeExpiredLelangSessions, formatDateTime } from '@/lib/lelang-utils';
 import { supabase } from '@/lib/supabase';
 import { Badge } from '@/components/ui/badge';
@@ -36,6 +37,7 @@ function getFotoBarangSrc(value) {
 
 export default function PetugasDashboardPage() {
   const PAGE_SIZE = 3;
+  const [namaPetugas, setNamaPetugas] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [stats, setStats] = useState({
     barang: 0,
@@ -47,6 +49,8 @@ export default function PetugasDashboardPage() {
   const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
+    const currentSession = getSession();
+    setNamaPetugas(currentSession?.nama || '');
     fetchDashboard();
   }, []);
 
@@ -87,7 +91,7 @@ export default function PetugasDashboardPage() {
         }))
       );
     } catch (error) {
-      console.error('Gagal mengambil dashboard petugas:', error);
+      console.error('Gagal mengambil beranda petugas:', error);
     } finally {
       setIsLoading(false);
     }
@@ -120,7 +124,9 @@ export default function PetugasDashboardPage() {
     <>
       <Card className="mb-4 border-[#d7b78c] bg-[#f9eab8] py-0 shadow-none">
         <CardContent className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-sm font-semibold text-[#7b1209]">Beranda Petugas</div>
+          <div className="text-lg font-bold tracking-tight text-[#7b1209] sm:text-xl">
+            {namaPetugas ? `Beranda Petugas - ${namaPetugas}` : 'Beranda Petugas'}
+          </div>
           <Badge className="rounded-md bg-[#6f0d06] px-3 py-1 text-white">Operasional Lelang</Badge>
         </CardContent>
       </Card>

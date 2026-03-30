@@ -64,6 +64,7 @@ export default function PembayaranMasyarakatPage() {
   const [isUpdating, setIsUpdating] = useState(null);
   const [rows, setRows] = useState([]);
   const [proofValues, setProofValues] = useState({});
+  const [proofFileNames, setProofFileNames] = useState({});
   const [selectedPayment, setSelectedPayment] = useState(null);
   const [activeFilter, setActiveFilter] = useState('belum');
   const [currentPage, setCurrentPage] = useState(1);
@@ -72,7 +73,7 @@ export default function PembayaranMasyarakatPage() {
   useEffect(() => {
     const currentSession = getSession();
     if (!currentSession || currentSession.role !== 'masyarakat') {
-      router.push('/login');
+      window.location.replace('/login');
       return;
     }
 
@@ -168,8 +169,11 @@ export default function PembayaranMasyarakatPage() {
   const handleProofChange = (idPembayaran, file) => {
     if (!file) {
       setProofValues((current) => ({ ...current, [idPembayaran]: '' }));
+      setProofFileNames((current) => ({ ...current, [idPembayaran]: '' }));
       return;
     }
+
+    setProofFileNames((current) => ({ ...current, [idPembayaran]: file.name }));
 
     const reader = new FileReader();
     reader.onload = () => {
@@ -200,6 +204,7 @@ export default function PembayaranMasyarakatPage() {
         .eq('id_pembayaran', item.id_pembayaran);
 
       await fetchPembayaran(session.id_user);
+      setProofFileNames((current) => ({ ...current, [item.id_pembayaran]: '' }));
       setSelectedPayment(null);
       setPreviewImage('');
     } catch (error) {
@@ -217,7 +222,7 @@ export default function PembayaranMasyarakatPage() {
     <>
       <Card className="mb-4 border-[#d7b78c] bg-[#f9eab8] py-0 shadow-none">
         <CardContent className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-sm font-semibold text-[#7b1209]">
+          <div className="text-lg font-bold tracking-tight text-[#7b1209] sm:text-xl">
             Pembayaran Saya{session?.nama ? ` - ${session.nama}` : ''}
           </div>
           <Badge className="rounded-md bg-[#6f0d06] px-3 py-1 text-white">Transfer Manual</Badge>
@@ -395,7 +400,7 @@ export default function PembayaranMasyarakatPage() {
                   Detail Pembayaran {selectedPaymentPreview.nama_barang}
                 </DialogTitle>
                 <DialogDescription className="text-[#7b1209]">
-                  Lihat rincian transfer dan ajukan bukti pembayaran dari popup ini.
+                  Lihat rincian transfer dan ajukan bukti pembayaran dari format ini.
                 </DialogDescription>
               </DialogHeader>
 
@@ -486,14 +491,26 @@ export default function PembayaranMasyarakatPage() {
 
                     {selectedPaymentPreview.status === 'Belum Dibayar' || selectedPaymentPreview.status === 'Ditolak' ? (
                       <div className="mt-3 space-y-3">
-                        <Input
+                        <input
+                          id={`bukti_pembayaran_${selectedPaymentPreview.id_pembayaran}`}
                           type="file"
                           accept="image/*"
-                          className="border-[#d8bba6]"
+                          className="sr-only"
                           onChange={(event) =>
                             handleProofChange(selectedPaymentPreview.id_pembayaran, event.target.files?.[0])
                           }
                         />
+                        <label
+                          htmlFor={`bukti_pembayaran_${selectedPaymentPreview.id_pembayaran}`}
+                          className="flex h-10 cursor-pointer items-center justify-center rounded-lg border border-[#d8bba6] bg-white px-4 text-sm font-medium text-[#7b1209] hover:bg-[#fff4e8]"
+                        >
+                          Pilih File
+                        </label>
+                        <p className="text-xs text-[#9b6a54]">
+                          {proofFileNames[selectedPaymentPreview.id_pembayaran]
+                            ? `File dipilih: ${proofFileNames[selectedPaymentPreview.id_pembayaran]}`
+                            : 'Belum ada file dipilih'}
+                        </p>
 
                         {proofValues[selectedPaymentPreview.id_pembayaran] ? (
                           <button
@@ -501,7 +518,7 @@ export default function PembayaranMasyarakatPage() {
                             className="inline-flex text-sm font-semibold text-[#7b1209] underline"
                             onClick={() => setPreviewImage(proofValues[selectedPaymentPreview.id_pembayaran])}
                           >
-                            Preview bukti baru
+                            Pratinjau bukti baru
                           </button>
                         ) : selectedPaymentPreview.bukti_pembayaran ? (
                           <button
@@ -554,15 +571,15 @@ export default function PembayaranMasyarakatPage() {
           {previewImage ? (
             <>
               <DialogHeader className="border-b border-[#ead9ca] bg-[#f9eab8] px-6 py-4">
-                <DialogTitle className="text-lg font-bold text-[#7b1209]">Preview Bukti Pembayaran</DialogTitle>
+                <DialogTitle className="text-lg font-bold text-[#7b1209]">Pratinjau Bukti Pembayaran</DialogTitle>
                 <DialogDescription className="text-[#7b1209]">
-                  Bukti pembayaran ditampilkan langsung di popup.
+                  Bukti pembayaran ditampilkan langsung di format ini.
                 </DialogDescription>
               </DialogHeader>
               <div className="bg-[#fffdf8] p-5">
                 <img
                   src={previewImage}
-                  alt="Preview bukti pembayaran"
+                  alt="Pratinjau bukti pembayaran"
                   className="max-h-[75vh] w-full rounded-2xl object-contain"
                 />
               </div>

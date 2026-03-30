@@ -23,6 +23,42 @@ function formatDate(dateString) {
   }).format(new Date(dateString));
 }
 
+function formatShortDate(dateString) {
+  if (!dateString) return '-';
+  return new Intl.DateTimeFormat('id-ID', {
+    day: '2-digit',
+    month: 'short',
+  }).format(new Date(dateString));
+}
+
+function getTodayStamp() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function createDailySeries(days = 7) {
+  const today = new Date();
+  const series = [];
+
+  for (let index = days - 1; index >= 0; index -= 1) {
+    const current = new Date(today);
+    current.setDate(today.getDate() - index);
+    const iso = current.toISOString().slice(0, 10);
+
+    series.push({
+      date: iso,
+      label: formatShortDate(iso),
+      value: 0,
+    });
+  }
+
+  return series;
+}
+
+function normalizeDay(value) {
+  if (!value) return '';
+  return String(value).slice(0, 10);
+}
+
 function getFotoBarangSrc(value) {
   if (!value) return '';
   if (
@@ -43,28 +79,19 @@ const chartConfig = {
   },
 };
 
-function MiniChart({ title }) {
-  const chartData = [
-    { label: 'Jan', value: 186 },
-    { label: 'Feb', value: 305 },
-    { label: 'Mar', value: 237 },
-    { label: 'Apr', value: 173 },
-    { label: 'Mei', value: 209 },
-    { label: 'Jun', value: 214 },
-  ];
-
+function MiniChart({ title, description, footer, data }) {
   return (
     <Card className="min-w-0 border-[#d8bba6] bg-white py-0 shadow-none">
       <CardHeader className="border-b border-[#ead9ca] px-4 py-3">
         <CardTitle className="text-sm font-semibold text-[#7b1209]">{title}</CardTitle>
-        <CardDescription className="text-xs text-[#9b6a54]">6 bulan terakhir</CardDescription>
+        <CardDescription className="text-xs text-[#9b6a54]">{description}</CardDescription>
       </CardHeader>
       <CardContent className="px-4 py-4">
         <ChartContainer
           config={chartConfig}
           className="h-44 min-h-44 min-w-0 rounded-md border border-[#ead9ca] bg-[#fffdf9] p-2"
         >
-          <LineChart accessibilityLayer data={chartData} margin={{ left: 6, right: 6, top: 12 }}>
+          <LineChart accessibilityLayer data={data} margin={{ left: 6, right: 6, top: 12 }}>
             <CartesianGrid vertical={false} stroke="#ead9ca" />
             <XAxis
               dataKey="label"
@@ -80,7 +107,7 @@ function MiniChart({ title }) {
         </ChartContainer>
       </CardContent>
       <CardFooter className="border-t border-[#ead9ca] bg-[#fffaf3] px-4 py-3 text-xs text-[#9b6a54]">
-        Menampilkan ringkasan tren dalam 6 bulan terakhir
+        {footer}
       </CardFooter>
     </Card>
   );
@@ -95,6 +122,9 @@ export default function AdminDashboard() {
     pembayaranBerhasil: 0,
   });
   const [recentBarang, setRecentBarang] = useState([]);
+  const [dailyBidIndex, setDailyBidIndex] = useState(() => createDailySeries());
+  const [dailyIncreaseIndex, setDailyIncreaseIndex] = useState(() => createDailySeries());
+  const [dailySales, setDailySales] = useState(() => createDailySeries());
 
   useEffect(() => {
     fetchDashboard();
@@ -106,7 +136,16 @@ export default function AdminDashboard() {
     try {
       await closeExpiredLelangSessions(supabase);
 
-      const [barangCount, lelangDibukaCount, masyarakatCount, pembayaranBerhasilCount, barangData, lelangData] =
+      const [
+        barangCount,
+        lelangDibukaCount,
+        masyarakatCount,
+        pembayaranBerhasilCount,
+        barangData,
+        lelangData,
+        lelangTrendData,
+        pembayaranTrendData,
+      ] =
         await Promise.all([
           supabase.from('tb_barang').select('*', { count: 'exact', head: true }),
           supabase.from('tb_lelang').select('*', { count: 'exact', head: true }).eq('status', 'dibuka'),
@@ -124,6 +163,11 @@ export default function AdminDashboard() {
             .eq('status', 'dibuka')
             .order('tgl_lelang', { ascending: false })
             .limit(3),
+          supabase.from('tb_lelang').select('id_lelang, id_barang, tgl_lelang, harga_akhir'),
+          supabase
+            .from('tb_pembayaran')
+            .select('id_pembayaran, tgl_pembayaran, jumlah_pembayaran, status')
+            .eq('status', 'Sudah Dibayar'),
         ]);
 
       const barangMap = new Map((barangData.data || []).map((item) => [item.id_barang, item]));
@@ -149,16 +193,61 @@ export default function AdminDashboard() {
         pembayaranBerhasil: pembayaranBerhasilCount.count || 0,
       });
       setRecentBarang(mergedBarang);
+
+      const barangHargaAwalMap = new Map((barangData.data || []).map((item) => [item.id_barang, Number(item.harga_awal) || 0]));
+      const bidSeries = createDailySeries();
+      const increaseSeries = createDailySeries();
+      const salesSeries = createDailySeries();
+
+      const bidIndexMap = new Map(bidSeries.map((item) => [item.date, item]));
+      const increaseIndexMap = new Map(increaseSeries.map((item) => [item.date, item]));
+      const salesMap = new Map(salesSeries.map((item) => [item.date, item]));
+
+      (lelangTrendData.data || []).forEach((item) => {
+        const day = normalizeDay(item.tgl_lelang);
+        if (!bidIndexMap.has(day) && !increaseIndexMap.has(day)) return;
+
+        const hargaAwal = barangHargaAwalMap.get(item.id_barang) || 0;
+        const hargaAkhir = Number(item.harga_akhir) || 0;
+
+        if (bidIndexMap.has(day)) {
+          bidIndexMap.get(day).value += 1;
+        }
+
+        if (increaseIndexMap.has(day)) {
+          increaseIndexMap.get(day).value += Math.max(0, hargaAkhir - hargaAwal);
+        }
+      });
+
+      (pembayaranTrendData.data || []).forEach((item) => {
+        const day = normalizeDay(item.tgl_pembayaran);
+        if (!salesMap.has(day)) return;
+        salesMap.get(day).value += Number(item.jumlah_pembayaran) || 0;
+      });
+
+      setDailyBidIndex(bidSeries);
+      setDailyIncreaseIndex(increaseSeries);
+      setDailySales(salesSeries);
     } catch (error) {
-      console.error('Gagal mengambil data dashboard:', error);
+      console.error('Gagal mengambil data beranda:', error);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const highestBid = useMemo(() => {
-    return recentBarang.reduce((max, item) => Math.max(max, Number(item.harga_awal) || 0), 0);
-  }, [recentBarang]);
+  const todayKey = getTodayStamp();
+  const bidToday = useMemo(
+    () => dailyBidIndex.find((item) => item.date === todayKey)?.value || 0,
+    [dailyBidIndex, todayKey]
+  );
+  const increaseToday = useMemo(
+    () => dailyIncreaseIndex.find((item) => item.date === todayKey)?.value || 0,
+    [dailyIncreaseIndex, todayKey]
+  );
+  const salesToday = useMemo(
+    () => dailySales.find((item) => item.date === todayKey)?.value || 0,
+    [dailySales, todayKey]
+  );
 
   const cards = [
     { label: 'Jumlah Barang Tersedia', value: isLoading ? '...' : stats.barang, foot: 'Data barang' },
@@ -175,23 +264,20 @@ export default function AdminDashboard() {
     <>
       <Card className="mb-4 border-[#d7b78c] bg-[#f9eab8] py-0 shadow-none">
         <CardContent className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-sm font-semibold text-[#7b1209]">Beranda Admin</div>
-          <div className="flex flex-wrap gap-2">
-            <Badge className="rounded-md bg-[#6f0d06] px-3 py-1 text-white">Tanggal awal</Badge>
-            <Badge className="rounded-md bg-[#6f0d06] px-3 py-1 text-white">Tanggal akhir</Badge>
-          </div>
+          <div className="text-lg font-bold tracking-tight text-[#7b1209] sm:text-xl">Beranda Admin</div>
+          <Badge className="rounded-md bg-[#6f0d06] px-3 py-1 text-white">Ringkasan Hari Ini</Badge>
         </CardContent>
       </Card>
 
-      <section className="mb-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <section className="mb-4 grid max-w-5xl gap-3 md:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => (
           <Card
             key={card.label}
-            className="border-0 bg-gradient-to-b from-[#850c08] to-[#d2160d] py-0 text-white shadow-none"
+            className="h-full min-h-[124px] border-0 bg-gradient-to-b from-[#850c08] to-[#d2160d] py-0 text-white shadow-none"
           >
-            <CardContent className="px-4 py-4">
-              <p className="mb-3 text-sm font-semibold">{card.label}</p>
-              <strong className="mb-2 block text-4xl font-extrabold">{card.value}</strong>
+            <CardContent className="flex h-full flex-col justify-between px-4 py-3">
+              <p className="mb-2 text-sm font-semibold">{card.label}</p>
+              <strong className="mb-1 block text-3xl font-extrabold">{card.value}</strong>
               <span className="text-xs text-white/90">{card.foot}</span>
             </CardContent>
           </Card>
@@ -261,19 +347,29 @@ export default function AdminDashboard() {
       </Card>
 
       <section className="mb-4 grid min-w-0 gap-4 lg:grid-cols-2">
-        <MiniChart title="Indeks Penawaran" />
-        <MiniChart title="Indeks Kenaikan Per Tawaran" />
+        <MiniChart
+          title="Jumlah Penawaran per Hari"
+          description="Jumlah aktivitas penawaran dalam 7 hari terakhir"
+          footer={`Hari ini: ${isLoading ? '...' : bidToday} penawaran`}
+          data={dailyBidIndex}
+        />
+        <MiniChart
+          title="Kenaikan Harga per Hari"
+          description="Total kenaikan harga dalam 7 hari terakhir"
+          footer={`Hari ini: ${isLoading ? '...' : `Rp ${formatCurrency(increaseToday)}`}`}
+          data={dailyIncreaseIndex}
+        />
       </section>
 
       <Card className="border-[#d8bba6] bg-white py-0 shadow-none">
         <CardContent className="grid gap-3 px-4 py-4 md:grid-cols-2">
           <div className="flex items-center justify-between gap-3 rounded-md bg-[#faf3e7] px-3 py-3">
-            <span className="text-sm text-[#7b1209]">Harga pembuka tertinggi</span>
-            <strong className="text-sm text-[#3e0703]">Rp {isLoading ? '...' : formatCurrency(highestBid)}</strong>
+            <span className="text-sm text-[#7b1209]">Jumlah penawaran hari ini</span>
+            <strong className="text-sm text-[#3e0703]">{isLoading ? '...' : bidToday}</strong>
           </div>
           <div className="flex items-center justify-between gap-3 rounded-md bg-[#faf3e7] px-3 py-3">
-            <span className="text-sm text-[#7b1209]">Status sistem</span>
-            <strong className="text-sm text-[#3e0703]">{isLoading ? 'Memuat...' : 'Dashboard aktif'}</strong>
+            <span className="text-sm text-[#7b1209]">Penjualan hari ini</span>
+            <strong className="text-sm text-[#3e0703]">Rp {isLoading ? '...' : formatCurrency(salesToday)}</strong>
           </div>
         </CardContent>
       </Card>

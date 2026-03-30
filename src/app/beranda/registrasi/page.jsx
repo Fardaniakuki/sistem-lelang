@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -141,8 +140,7 @@ export default function RegistrasiAdminPage() {
     <>
       <Card className="mb-4 border-[#d7b78c] bg-[#f9eab8] py-0 shadow-none">
         <CardContent className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-sm font-semibold text-[#7b1209]">Registrasi Admin</div>
-          <Badge className="rounded-md bg-[#6f0d06] px-3 py-1 text-white">Kelola Akun</Badge>
+          <div className="text-lg font-bold tracking-tight text-[#7b1209] sm:text-xl">Registrasi Admin</div>
         </CardContent>
       </Card>
 

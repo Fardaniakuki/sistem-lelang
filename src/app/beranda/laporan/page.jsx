@@ -210,25 +210,27 @@ export default function LaporanAdminPage() {
     <>
       <Card className="mb-4 border-[#d7b78c] bg-[#f9eab8] py-0 shadow-none">
         <CardContent className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-sm font-semibold text-[#7b1209]">Laporan Admin</div>
+          <div className="text-lg font-bold tracking-tight text-[#7b1209] sm:text-xl">Laporan Admin</div>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge className="rounded-md bg-[#6f0d06] px-3 py-1 text-white">Ringkasan Lelang</Badge>
+            <Badge className="h-9 rounded-md bg-[#6f0d06] px-4 py-0 text-sm font-semibold text-white">
+              Ringkasan Lelang
+            </Badge>
             <Button
               type="button"
               onClick={handleExportPdf}
               disabled={isLoading || isExporting}
-              className="bg-[#8c1007] text-white hover:bg-[#6f0d06]"
+              className="h-9 px-4 text-sm font-semibold bg-[#8c1007] text-white hover:bg-[#6f0d06]"
             >
-              Generate PDF
+              Cetak PDF
             </Button>
             <Button
               type="button"
               onClick={handleExportExcel}
               disabled={isLoading || isExporting}
               variant="outline"
-              className="border-[#8c1007] text-[#7b1209] hover:bg-[#fff4e8]"
+              className="h-9 px-4 text-sm font-semibold border-[#8c1007] text-[#7b1209] hover:bg-[#fff4e8]"
             >
-              Generate Excel
+              Cetak Excel
             </Button>
           </div>
         </CardContent>

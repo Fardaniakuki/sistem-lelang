@@ -322,7 +322,7 @@ export default function PetugasLelangPage() {
     <>
       <Card className="mb-4 border-[#d7b78c] bg-[#f9eab8] py-0 shadow-none">
         <CardContent className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-sm font-semibold text-[#7b1209]">Kelola Lelang</div>
+          <div className="text-lg font-bold tracking-tight text-[#7b1209] sm:text-xl">Kelola Lelang</div>
           <Badge className="rounded-md bg-[#6f0d06] px-3 py-1 text-white">Buka & Tutup Lelang</Badge>
         </CardContent>
       </Card>

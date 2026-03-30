@@ -37,7 +37,7 @@ export default function PenawaranMasyarakatPage() {
   useEffect(() => {
     const currentSession = getSession();
     if (!currentSession || currentSession.role !== 'masyarakat') {
-      router.push('/login');
+      window.location.replace('/login');
       return;
     }
 
@@ -94,7 +94,7 @@ export default function PenawaranMasyarakatPage() {
     <>
       <Card className="mb-4 border-[#d7b78c] bg-[#f9eab8] py-0 shadow-none">
         <CardContent className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-sm font-semibold text-[#7b1209]">
+          <div className="text-lg font-bold tracking-tight text-[#7b1209] sm:text-xl">
             Penawaran Saya{session?.nama ? ` - ${session.nama}` : ''}
           </div>
           <Badge className="rounded-md bg-[#6f0d06] px-3 py-1 text-white">Riwayat Penawaran</Badge>

@@ -44,6 +44,7 @@ export default function PetugasBarangPage() {
   const [barang, setBarang] = useState([]);
   const [lelangMap, setLelangMap] = useState({});
   const [editingId, setEditingId] = useState(null);
+  const [selectedImageName, setSelectedImageName] = useState('');
   const [form, setForm] = useState({
     nama_barang: '',
     tanggal: new Date().toISOString().slice(0, 10),
@@ -127,7 +128,12 @@ export default function PetugasBarangPage() {
 
   const handleImageChange = (event) => {
     const file = event.target.files?.[0];
-    if (!file) return;
+    if (!file) {
+      setSelectedImageName('');
+      return;
+    }
+
+    setSelectedImageName(file.name);
 
     const reader = new FileReader();
     reader.onload = () => {
@@ -141,6 +147,7 @@ export default function PetugasBarangPage() {
 
   const resetForm = () => {
     setEditingId(null);
+    setSelectedImageName('');
     setForm({
       nama_barang: '',
       tanggal: new Date().toISOString().slice(0, 10),
@@ -186,6 +193,7 @@ export default function PetugasBarangPage() {
     if (lelangMap[item.id_barang]) return;
 
     setEditingId(item.id_barang);
+    setSelectedImageName(item.foto_barang ? 'Foto saat ini digunakan' : '');
     setForm({
       nama_barang: item.nama_barang || '',
       tanggal: item.tanggal || new Date().toISOString().slice(0, 10),
@@ -199,7 +207,7 @@ export default function PetugasBarangPage() {
     <>
       <Card className="mb-4 border-[#d7b78c] bg-[#f9eab8] py-0 shadow-none">
         <CardContent className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-sm font-semibold text-[#7b1209]">Pendataan Barang Petugas</div>
+          <div className="text-lg font-bold tracking-tight text-[#7b1209] sm:text-xl">Pendataan Barang Petugas</div>
           <Badge className="rounded-md bg-[#6f0d06] px-3 py-1 text-white">Input Barang</Badge>
         </CardContent>
       </Card>
@@ -247,13 +255,22 @@ export default function PetugasBarangPage() {
             </div>
             <div className="space-y-2 md:col-span-2">
               <Label htmlFor="foto_barang">Foto Barang</Label>
-              <Input id="foto_barang" type="file" accept="image/*" onChange={handleImageChange} className="border-[#d8bba6]" />
+              <input id="foto_barang" type="file" accept="image/*" onChange={handleImageChange} className="sr-only" />
+              <Label
+                htmlFor="foto_barang"
+                className="flex h-10 cursor-pointer items-center justify-center rounded-lg border border-[#d8bba6] bg-white px-4 text-sm font-medium text-[#7b1209] hover:bg-[#fff4e8]"
+              >
+                Pilih File
+              </Label>
+              <p className="text-xs text-[#9b6a54]">
+                {selectedImageName ? `File dipilih: ${selectedImageName}` : 'Belum ada file dipilih'}
+              </p>
             </div>
             <div className="md:col-span-2 overflow-hidden rounded-2xl border border-[#e7d3c3] bg-[#fffaf3]">
               <div className="grid gap-4 p-4 md:grid-cols-[220px_1fr]">
                 <div className="overflow-hidden rounded-xl border border-dashed border-[#d8bba6] bg-white">
                   {form.foto_barang ? (
-                    <img src={getFotoBarangSrc(form.foto_barang)} alt={form.nama_barang || 'Preview'} className="h-[220px] w-full object-cover" />
+                    <img src={getFotoBarangSrc(form.foto_barang)} alt={form.nama_barang || 'Pratinjau'} className="h-[220px] w-full object-cover" />
                   ) : (
                     <div className="grid h-[220px] place-items-center bg-[#f8e7b6] px-4 text-center text-sm text-[#9b6a54]">
                       Foto barang akan tampil di sini
@@ -261,8 +278,8 @@ export default function PetugasBarangPage() {
                   )}
                 </div>
                 <div className="rounded-xl border border-[#ead9ca] bg-white p-4">
-                  <p className="text-xs uppercase tracking-[0.18em] text-[#9b6a54]">Preview</p>
-                  <h3 className="mt-2 text-lg font-bold text-[#3e0703]">{form.nama_barang || 'Nama barang'}</h3>
+                  <p className="text-xs uppercase tracking-[0.18em] text-[#9b6a54]">Pratinjau</p>
+                  <h3 className="mt-2 text-lg font-bold text-[#3e0703]">{form.nama_barang || 'Nama barang akan tampil di sini'}</h3>
                   <p className="mt-3 text-sm font-medium text-[#7b1209]">Harga awal: Rp {formatCurrency(form.harga_awal)}</p>
                   <p className="mt-2 text-sm text-[#9b6a54]">{form.deskripsi_barang || 'Deskripsi barang akan muncul di sini.'}</p>
                   <div className="mt-4 flex gap-2">

@@ -265,7 +265,7 @@ export default function PetugasPembayaranPage() {
     <>
       <Card className="mb-4 border-[#d7b78c] bg-[#f9eab8] py-0 shadow-none">
         <CardContent className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-sm font-semibold text-[#7b1209]">Pembayaran</div>
+          <div className="text-lg font-bold tracking-tight text-[#7b1209] sm:text-xl">Pembayaran</div>
           <Badge className="rounded-md bg-[#6f0d06] px-3 py-1 text-white">Rekening & Verifikasi</Badge>
         </CardContent>
       </Card>
@@ -551,7 +551,7 @@ export default function PetugasPembayaranPage() {
                   Detail Pembayaran {selectedPaymentPreview.nama_barang}
                 </DialogTitle>
                 <DialogDescription className="text-[#7b1209]">
-                  Lihat rekening tujuan, bukti pembayaran, dan proses verifikasi dari popup ini.
+                  Lihat rekening tujuan, bukti pembayaran, dan proses verifikasi dari format ini.
                 </DialogDescription>
               </DialogHeader>
 
@@ -697,15 +697,15 @@ export default function PetugasPembayaranPage() {
           {previewImage ? (
             <>
               <DialogHeader className="border-b border-[#ead9ca] bg-[#f9eab8] px-6 py-4">
-                <DialogTitle className="text-lg font-bold text-[#7b1209]">Preview Bukti Pembayaran</DialogTitle>
+                <DialogTitle className="text-lg font-bold text-[#7b1209]">Pratinjau Bukti Pembayaran</DialogTitle>
                 <DialogDescription className="text-[#7b1209]">
-                  Bukti pembayaran ditampilkan langsung di popup.
+                  Bukti pembayaran ditampilkan langsung di format ini.
                 </DialogDescription>
               </DialogHeader>
               <div className="bg-[#fffdf8] p-5">
                 <img
                   src={previewImage}
-                  alt="Preview bukti pembayaran"
+                  alt="Pratinjau bukti pembayaran"
                   className="max-h-[75vh] w-full rounded-2xl object-contain"
                 />
               </div>

@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { clearSession, getSessionSnapshot, subscribeSession } from '@/lib/auth-session';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Sidebar,
@@ -39,7 +39,7 @@ export function PetugasShell({ children }) {
 
   useEffect(() => {
     if (!session || session.role !== 'petugas') {
-      router.push('/login');
+      window.location.replace('/login');
     }
   }, [router, session]);
 
@@ -54,8 +54,17 @@ export function PetugasShell({ children }) {
     <div className="min-h-screen bg-[#f7efe3] text-[#3e0703] lg:h-screen lg:overflow-hidden">
       <div className="grid min-h-screen lg:h-screen lg:grid-cols-[220px_1fr]">
         <Sidebar className="bg-gradient-to-b from-[#8c1007] to-[#6f0d06] px-3 pt-4 text-white lg:sticky lg:top-0 lg:h-screen lg:overflow-hidden">
-          <SidebarHeader className="border-b border-white/15 px-3 pb-5 pt-2 text-2xl font-extrabold">
-            Nawaryuk
+          <SidebarHeader className="border-b border-white/15 px-3 pb-5 pt-2">
+            <Image
+              src="/images/nawar.png"
+              alt="Logo NawarYuk"
+              width={170}
+              height={52}
+              className="w-full"
+              sizes="170px"
+              style={{ width: '100%', maxWidth: '170px', height: 'auto' }}
+              priority
+            />
           </SidebarHeader>
 
           <SidebarContent className="overflow-hidden py-4">
@@ -80,14 +89,7 @@ export function PetugasShell({ children }) {
           </SidebarFooter>
         </Sidebar>
 
-        <main className="min-h-screen p-4 sm:p-5 lg:h-screen lg:overflow-y-auto">
-          <div className="mb-4">
-            <Badge className="rounded-md bg-[#6f0d06] px-3 py-1 text-white">
-              {session.nama ? `Petugas - ${session.nama}` : 'Petugas'}
-            </Badge>
-          </div>
-          {children}
-        </main>
+        <main className="min-h-screen p-4 sm:p-5 lg:h-screen lg:overflow-y-auto">{children}</main>
       </div>
     </div>
   );
