@@ -388,7 +388,7 @@ export default function BarangAdminPage() {
                 {isSaving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Tambah Barang'}
               </Button>
               <Button type="button" variant="outline" className="border-[#d8bba6]" onClick={resetForm}>
-                Reset
+                Atur Ulang
               </Button>
             </div>
           </form>

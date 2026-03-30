@@ -117,7 +117,7 @@ export default function PetugasPembayaranPage() {
           ...item,
           nama_barang: barangMap.get(item.id_barang)?.nama_barang || `Barang #${item.id_barang}`,
           foto_barang: barangMap.get(item.id_barang)?.foto_barang || '',
-          nama_user: masyarakatMap.get(item.id_user) || `User #${item.id_user}`,
+          nama_user: masyarakatMap.get(item.id_user) || `Pengguna #${item.id_user}`,
           rekening: rekeningMap.get(item.id_rekening) || rekeningAktif || null,
         }));
 
@@ -347,7 +347,7 @@ export default function PetugasPembayaranPage() {
                   {isSavingRekening ? 'Menyimpan...' : editingRekeningId ? 'Simpan Rekening' : 'Tambah Rekening'}
                 </Button>
                 <Button type="button" variant="outline" className="border-[#d8bba6] text-[#7b1209]" onClick={resetRekeningForm}>
-                  Reset
+                  Atur Ulang
                 </Button>
               </div>
             </form>

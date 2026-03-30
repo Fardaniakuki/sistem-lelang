@@ -252,7 +252,7 @@ export default function AdminDashboard() {
   const cards = [
     { label: 'Jumlah Barang Tersedia', value: isLoading ? '...' : stats.barang, foot: 'Data barang' },
     { label: 'Jumlah Barang Dibuka', value: isLoading ? '...' : stats.lelangDibuka, foot: 'Sesi aktif' },
-    { label: 'Jumlah Partisipan', value: isLoading ? '...' : stats.masyarakat, foot: 'User terdaftar' },
+    { label: 'Jumlah Partisipan', value: isLoading ? '...' : stats.masyarakat, foot: 'Pengguna terdaftar' },
     {
       label: 'Pembayaran Berhasil',
       value: isLoading ? '...' : stats.pembayaranBerhasil,
@@ -346,19 +346,21 @@ export default function AdminDashboard() {
         </CardContent>
       </Card>
 
-      <section className="mb-4 grid min-w-0 gap-4 lg:grid-cols-2">
+      <section className="mb-4 space-y-3">
+        <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         <MiniChart
           title="Jumlah Penawaran per Hari"
-          description="Jumlah aktivitas penawaran dalam 7 hari terakhir"
+          description="Diagram jumlah aktivitas penawaran dalam 7 hari terakhir"
           footer={`Hari ini: ${isLoading ? '...' : bidToday} penawaran`}
           data={dailyBidIndex}
         />
         <MiniChart
           title="Kenaikan Harga per Hari"
-          description="Total kenaikan harga dalam 7 hari terakhir"
+          description="Diagram total kenaikan harga dalam 7 hari terakhir"
           footer={`Hari ini: ${isLoading ? '...' : `Rp ${formatCurrency(increaseToday)}`}`}
           data={dailyIncreaseIndex}
         />
+        </div>
       </section>
 
       <Card className="border-[#d8bba6] bg-white py-0 shadow-none">

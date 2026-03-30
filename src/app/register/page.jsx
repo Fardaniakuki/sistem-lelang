@@ -105,27 +105,16 @@ export default function RegisterPage() {
       <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:72px_72px] opacity-50" />
       <div className="absolute inset-x-0 top-0 h-full bg-gradient-to-b from-[#4b0905]/20 via-transparent to-[#2d0503]/35" />
 
-      <section className="relative mx-auto grid min-h-screen max-w-7xl items-center gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1.08fr_0.92fr] lg:px-8">
-        <div className="hidden rounded-[2rem] border border-white/15 bg-[#3E0703]/70 p-8 text-white shadow-2xl backdrop-blur lg:block">
-          <div className="mb-8 flex items-center justify-between gap-4">
-            <div className="rounded-2xl border border-white/12 bg-white/8 px-4 py-3">
-              <Image
-                src="/images/nawar.png"
-                alt="Logo NawarYuk"
-                width={210}
-                height={64}
-                className="w-full"
-                sizes="(min-width: 1280px) 210px, 180px"
-                style={{ width: "100%", maxWidth: "210px", height: "auto" }}
-                priority
-              />
-            </div>
+      <section className="relative mx-auto flex min-h-screen max-w-7xl items-center px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <div className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-white/15 bg-[#4a0805]/80 shadow-2xl backdrop-blur lg:max-w-[86%] lg:grid-cols-[0.95fr_1.05fr] lg:items-stretch">
+        <div className="hidden bg-[#4a0805]/80 p-7 text-white lg:flex lg:flex-col lg:justify-center xl:p-8">
+          <div className="mb-8 flex items-center justify-start">
             <Badge className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] uppercase tracking-[0.25em] text-white shadow-none">
-              Registrasi User
+              Registrasi Pengguna
             </Badge>
           </div>
 
-          <div className="max-w-xl space-y-6">
+          <div className="mx-auto flex w-full max-w-lg flex-col justify-center space-y-6">
             <div className="space-y-3">
               <h1 className="text-4xl font-semibold tracking-tight text-balance text-white xl:text-5xl">
                 Buat akun untuk mulai ikut menawar.
@@ -135,21 +124,72 @@ export default function RegisterPage() {
                 melakukan penawaran sesuai alur sistem.
               </p>
             </div>
+
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Card className="border-white/10 bg-[#8C1007]/55 py-0 text-white shadow-none">
+                <CardContent className="space-y-2 p-5">
+                  <p className="text-xs uppercase tracking-[0.2em] text-white/55">
+                    Akun
+                  </p>
+                  <p className="text-2xl font-semibold tracking-tight">Baru</p>
+                  <p className="text-sm text-white/70">
+                    Buat akun untuk mulai ikut proses lelang.
+                  </p>
+                </CardContent>
+              </Card>
+              <Card className="border-white/10 bg-[#8C1007]/55 py-0 text-white shadow-none">
+                <CardContent className="space-y-2 p-5">
+                  <p className="text-xs uppercase tracking-[0.2em] text-white/55">
+                    Barang
+                  </p>
+                  <p className="text-2xl font-semibold tracking-tight">
+                    Siap
+                  </p>
+                  <p className="text-sm text-white/70">
+                    Lihat barang dan ikuti penawaran yang tersedia.
+                  </p>
+                </CardContent>
+              </Card>
+              <Card className="border-white/10 bg-[#8C1007]/55 py-0 text-white shadow-none">
+                <CardContent className="space-y-2 p-5">
+                  <p className="text-xs uppercase tracking-[0.2em] text-white/55">
+                    Akses
+                  </p>
+                  <p className="text-2xl font-semibold tracking-tight">
+                    Mudah
+                  </p>
+                  <p className="text-sm text-white/70">
+                    Masuk dan mulai menawar dengan alur yang jelas.
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </div>
 
-        <div className="flex items-stretch justify-center">
-          <Card className="w-full max-w-lg border-white/14 bg-[#5a0905]/88 py-0 text-white shadow-2xl backdrop-blur">
-            <CardHeader className="space-y-6 px-6 pt-8 sm:px-8 sm:pt-10">
+        <div className="flex items-center justify-center">
+          <Card className="flex w-full max-w-[90%] rounded-none border-0 bg-[#4a0805]/80 py-0 text-white shadow-none backdrop-blur">
+            <CardHeader className="space-y-6 px-6 pt-10 sm:px-10 sm:pt-12">
+              <div className="flex justify-center">
+                <Image
+                  src="/images/nawar.png"
+                  alt="Logo NawarYuk"
+                  width={180}
+                  height={56}
+                  className="w-full"
+                  sizes="180px"
+                  style={{ width: "100%", maxWidth: "180px", height: "auto" }}
+                />
+              </div>
               <CardTitle className="text-center text-2xl font-semibold tracking-tight sm:text-3xl">
                 Registrasi Masyarakat
               </CardTitle>
               <p className="text-center text-sm leading-6 text-white/72 sm:text-base">
-                Isi data berikut untuk membuat akun user baru.
+                Isi data berikut untuk membuat akun pengguna baru.
               </p>
             </CardHeader>
 
-            <CardContent className="space-y-6 px-6 pb-8 sm:px-8 sm:pb-10">
+            <CardContent className="space-y-6 px-6 pb-10 sm:px-10 sm:pb-12">
               {error ? (
                 <Alert variant="destructive" className="border-destructive/25 bg-destructive/5">
                   <AlertTitle>Registrasi gagal</AlertTitle>
@@ -166,6 +206,7 @@ export default function RegisterPage() {
                     id="nama_lengkap"
                     value={form.nama_lengkap}
                     onChange={(e) => handleChange("nama_lengkap", e.target.value)}
+                    placeholder="Masukkan nama lengkap"
                     className="h-11 rounded-xl border-white/12 bg-[#7b0d06]/80 text-white placeholder:text-white/45 focus-visible:border-[#ffd6b8] focus-visible:ring-[#ffd6b8]/20"
                     required
                   />
@@ -218,6 +259,7 @@ export default function RegisterPage() {
                     id="telp"
                     value={form.telp}
                     onChange={(e) => handleChange("telp", e.target.value)}
+                    placeholder="Masukkan nomor telepon"
                     className="h-11 rounded-xl border-white/12 bg-[#7b0d06]/80 text-white placeholder:text-white/45 focus-visible:border-[#ffd6b8] focus-visible:ring-[#ffd6b8]/20"
                   />
                 </div>
@@ -243,6 +285,7 @@ export default function RegisterPage() {
               </form>
             </CardContent>
           </Card>
+        </div>
         </div>
       </section>
     </main>
