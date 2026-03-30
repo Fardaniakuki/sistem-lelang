@@ -50,6 +50,14 @@ function EyeOffIcon({ className }) {
   );
 }
 
+function setPasswordValidationMessage(event) {
+  event.currentTarget.setCustomValidity("Kata sandi minimal 6 karakter.");
+}
+
+function clearValidationMessage(event) {
+  event.currentTarget.setCustomValidity("");
+}
+
 export default function RegisterPage() {
   const router = useRouter();
   const [form, setForm] = useState({
@@ -61,9 +69,31 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [phoneWarning, setPhoneWarning] = useState("");
+
+  const sanitizePhone = (value) => value.replace(/\D/g, "").slice(0, 15);
+  const checkUsernameExists = async (username) => {
+    const normalizedUsername = username.trim();
+    const [masyarakatResult, petugasResult] = await Promise.all([
+      supabase.from("tb_masyarakat").select("id_user").eq("username", normalizedUsername).maybeSingle(),
+      supabase.from("tb_petugas").select("id_petugas").eq("username", normalizedUsername).maybeSingle(),
+    ]);
+
+    if (masyarakatResult.error) throw masyarakatResult.error;
+    if (petugasResult.error) throw petugasResult.error;
+
+    return Boolean(masyarakatResult.data || petugasResult.data);
+  };
 
   const handleChange = (field, value) => {
-    setForm((current) => ({ ...current, [field]: value }));
+    if (field === "telp") {
+      setPhoneWarning(/\D/.test(value) ? "Nomor telepon hanya boleh diisi angka." : "");
+    }
+
+    setForm((current) => ({
+      ...current,
+      [field]: field === "telp" ? sanitizePhone(value) : value,
+    }));
   };
 
   const handleSubmit = async (e) => {
@@ -76,9 +106,17 @@ export default function RegisterPage() {
         throw new Error("Nama lengkap, nama pengguna, dan kata sandi wajib diisi.");
       }
 
+      if (form.telp && (form.telp.length < 10 || form.telp.length > 15)) {
+        throw new Error("Nomor telepon harus terdiri dari 10 sampai 15 angka.");
+      }
+
+      if (await checkUsernameExists(form.username)) {
+        throw new Error("Nama pengguna sudah digunakan.");
+      }
+
       const { error: insertError } = await supabase.from("tb_masyarakat").insert({
         nama_lengkap: form.nama_lengkap,
-        username: form.username,
+        username: form.username.trim(),
         password: form.password,
         telp: form.telp,
       });
@@ -236,8 +274,11 @@ export default function RegisterPage() {
                       type={showPassword ? "text" : "password"}
                       value={form.password}
                       onChange={(e) => handleChange("password", e.target.value)}
+                      onInvalid={setPasswordValidationMessage}
+                      onInput={clearValidationMessage}
                       placeholder="Masukkan kata sandi"
                       className="h-11 rounded-xl border-white/12 bg-[#7b0d06]/80 pr-12 text-white placeholder:text-white/45 focus-visible:border-[#ffd6b8] focus-visible:ring-[#ffd6b8]/20"
+                      minLength={6}
                       required
                     />
                     <button
@@ -260,8 +301,15 @@ export default function RegisterPage() {
                     value={form.telp}
                     onChange={(e) => handleChange("telp", e.target.value)}
                     placeholder="Masukkan nomor telepon"
+                    inputMode="numeric"
+                    pattern="[0-9]{10,15}"
+                    minLength={10}
+                    maxLength={15}
                     className="h-11 rounded-xl border-white/12 bg-[#7b0d06]/80 text-white placeholder:text-white/45 focus-visible:border-[#ffd6b8] focus-visible:ring-[#ffd6b8]/20"
                   />
+                  {phoneWarning ? (
+                    <p className="text-xs text-[#ffd6b8]">{phoneWarning}</p>
+                  ) : null}
                 </div>
 
                 <Button
